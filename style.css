@@ -1,0 +1,628 @@
+/* NOCTURNE — оформление сайта. HTML содержит структуру и тексты.
+   CSS управляет цветами, расположением, адаптивностью и анимацией. */
+
+/* Общие настройки, шрифты и цвета */
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    --ink: #0c0d0e;
+    --ease: cubic-bezier(.22, 1, .36, 1);
+    font-family: Inter, Arial, Helvetica, sans-serif;
+    color: #f8f8fa;
+    background: var(--ink);
+}
+
+body {
+    margin: 0;
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+}
+
+h1,
+h2,
+h3,
+p,
+dd {
+    margin: 0;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+header,
+footer {
+    flex: none;
+    display: flex;
+    align-items: center;
+    padding-inline: clamp(18px, 3vw, 56px);
+    position: relative;
+    z-index: 2;
+}
+
+header {
+    height: calc(70px + env(safe-area-inset-top));
+    padding-top: env(safe-area-inset-top);
+    gap: 24px;
+}
+
+/* Название сайта и знак бренда в шапке. */
+.identity {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    font-size: 16px;
+    font-weight: 850;
+    letter-spacing: .16em;
+}
+
+/* Геометрическая эмблема, построенная средствами CSS. */
+.brandmark {
+    width: 24px;
+    height: 23px;
+    background: #fff;
+    clip-path:
+        polygon(0 100%,
+        0 25%,
+        25% 0,
+        63% 60%,
+        63% 22%,
+        88% 0,
+        88% 77%,
+        65% 100%,
+        26% 40%,
+        26% 78%);
+}
+
+h1,
+.open,
+small,
+footer,
+dt,
+.index,
+fieldset {
+    font: 500 10px/1.35 'Courier New', monospace;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+}
+
+h1 {
+    color: #b0afb4;
+    border-left: 1px solid #424245;
+    padding-left: 24px;
+}
+
+/* Переключатель EN / RU */
+fieldset {
+    margin: 0 0 0 auto;
+    display: flex;
+    padding: 3px;
+    border: 1px solid #39393c;
+    border-radius: 24px;
+}
+
+fieldset label {
+    padding: 7px 10px;
+    cursor: pointer;
+    border-radius: 20px;
+    color: #b9b8be;
+}
+
+fieldset input:checked + label {
+    background: #ebecee;
+    color: #101114;
+}
+
+.sr,
+fieldset input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+:focus-visible,
+fieldset input:focus-visible + label {
+    outline: 2px solid white;
+    outline-offset: -4px;
+}
+
+/* Тексты выбранного языка */
+span[lang=ru],
+body:has(#ru:checked) span[lang=en] {
+    display: none;
+}
+
+body:has(#ru:checked) span[lang=ru] {
+    display: inline;
+}
+
+/* Нижняя строка страницы */
+footer {
+    height: calc(43px + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    justify-content: space-between;
+    color: #adadb2;
+    font-size: 9px;
+}
+
+footer i {
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    background: #a5ada5;
+    border-radius: 50%;
+    margin-right: 9px;
+    vertical-align: middle;
+}
+
+/* Пять игровых колонок и их оформление */
+main {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* Карточка игры: занимает равную долю экрана, плавно расширяется. */
+.panel {
+    position: relative;
+    isolation: isolate;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    flex: 1 1 0;
+    background: #131418;
+    transition: flex-grow .8s var(--ease);
+}
+
+/* Акцентные цвета игр */
+#rust {
+    --accent: #8b5cf6;
+}
+
+#cs2 {
+    --accent: #22c55e;
+}
+
+#gta {
+    --accent: #3b82f6;
+}
+
+#valorant {
+    --accent: #f97316;
+}
+
+#dota {
+    --accent: #ef4444;
+}
+
+.air,
+.cover,
+/* Скрытая панель подробностей; появляется при выборе игры. */
+.detail {
+    position: absolute;
+    inset: 0;
+}
+
+/* Фоновое изображение с затемняющим градиентом. */
+.air {
+    background:
+        linear-gradient(0deg,
+        #08090de6 0%,
+        transparent 48%,
+        #11121722 100%),
+        var(--air) center/cover;
+    transition: filter .45s;
+    box-shadow: inset -1px 0 #ffffff12;
+}
+
+/* Отдельный логотип игры; положение, размер и анимация. */
+.emblem {
+    aspect-ratio: 1;
+    background: var(--emblem) center / contain no-repeat;
+    position: absolute;
+    left: 50%;
+    top: 43%;
+    width: clamp(185px, 24vw, 560px);
+    transform: translate(-50%, -50%);
+    filter: drop-shadow(0 22px 20px #07080c85);
+    transition: transform .8s var(--ease), opacity .6s, left .8s var(--ease);
+    pointer-events: none;
+}
+
+/* Кликабельная обложка закрытой карточки. */
+.cover {
+    display: block;
+    animation: appear .7s both;
+}
+
+.index,
+/* Нижняя область с названием игры и ссылкой открытия. */
+.caption {
+    position: absolute;
+    left: clamp(14px, 2vw, 45px);
+}
+
+/* Номер карточки в верхнем углу. */
+.index {
+    top: 24px;
+    color: #e6e3e7;
+    letter-spacing: .1em;
+}
+
+.caption {
+    bottom: clamp(24px, 5vh, 70px);
+    right: clamp(14px, 2vw, 45px);
+}
+
+small {
+    color: #eee;
+    display: block;
+    font-size: 9px;
+}
+
+.caption small:before {
+    content: '';
+    display: inline-block;
+    width: 16px;
+    height: 2px;
+    background: var(--accent);
+    vertical-align: middle;
+    margin-right: 8px;
+}
+
+h2 {
+    font-size: clamp(24px, 3.3vw, 86px);
+    font-weight: 800;
+    letter-spacing: -.065em;
+    line-height: 1.15;
+    margin: 9px 0 22px;
+}
+
+/* Строка открытия карточки с разделителем и стрелкой. */
+.open {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid #ffffff45;
+    padding-top: 14px;
+    font-size: 9px;
+}
+
+.open b {
+    font: 18px/1 Arial;
+}
+
+/* Реакция на наведение мыши */
+@media (hover: hover) {
+    main:not(:has(:target)) .panel:hover {
+        flex-grow: 1.28;
+    }
+
+    .panel:hover .emblem {
+        transform: translate(-50%, -50%) scale(1.04);
+    }
+
+    .panel:hover .air {
+        filter: brightness(1.13);
+    }
+
+}
+
+/* Раскрытие карточки по ссылке: #rust, #cs2 и т. д. */
+main:has(.panel:target) .panel:not(:target) {
+    flex-grow: 0;
+}
+
+main:has(.panel:target) .cover {
+    visibility: hidden;
+    opacity: 0;
+}
+
+.panel:target .emblem {
+    left: 76%;
+    transform: translate(-50%, -50%) scale(1.8);
+    opacity: .15;
+}
+
+.detail {
+    visibility: hidden;
+    opacity: 0;
+    overflow: auto;
+    transition: opacity .25s, visibility 0s .25s;
+}
+
+.panel:target .detail {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity .5s .22s, visibility 0s;
+}
+
+/* Центрирование текста, цены и характеристик раскрытой карточки. */
+article {
+    width: min(100vw, 900px);
+    margin: auto;
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 82px 28px 44px;
+    transform: translateY(14px);
+    transition: transform .6s var(--ease);
+}
+
+:target article {
+    transform: none;
+}
+
+article small {
+    color: #e1dce4;
+}
+
+h3 {
+    font-size: clamp(42px, 7.2vw, 96px);
+    letter-spacing: -.07em;
+    line-height: 1.04;
+    margin: 16px 0 5px;
+}
+
+.game {
+    font-size: clamp(20px, 2vw, 28px);
+    color: #d6d6db;
+}
+
+/* Описание игры: ширина строки и интервалы. */
+.desc {
+    font-size: 18px;
+    line-height: 1.55;
+    max-width: 48ch;
+    margin: 32px auto;
+}
+
+/* Контейнер характеристик: цена, обзор и возможности. */
+dl {
+    width: min(100%, 660px);
+    display: flex;
+    border-top: 1px solid #ffffff45;
+    margin: 0;
+    padding: 22px 0 0;
+    gap: 12px;
+}
+
+dl div {
+    flex: 1;
+}
+
+dt {
+    color: #ccc9d0;
+    margin-bottom: 8px;
+}
+
+dd {
+    font-size: 16px;
+}
+
+/* Кнопка закрытия раскрытой карточки */
+.close {
+    position: sticky;
+    top: 14px;
+    float: right;
+    margin: 14px 18px -60px 0;
+    z-index: 1;
+    width: 44px;
+    height: 44px;
+    border: 1px solid #ffffff60;
+    background: #18181acc;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font: 30px/1 Arial;
+}
+
+/* Цвет шапки и подвала при открытии игры */
+body:has(.panel:target) :is(header, footer) {
+    background: color-mix(in srgb, var(--t) 10%, var(--ink));
+}
+
+body:has(#rust:target) {
+    --t: #8b5cf6;
+}
+
+body:has(#cs2:target) {
+    --t: #22c55e;
+}
+
+body:has(#gta:target) {
+    --t: #3b82f6;
+}
+
+body:has(#valorant:target) {
+    --t: #f97316;
+}
+
+body:has(#dota:target) {
+    --t: #ef4444;
+}
+
+/* Плавное появление страницы */
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+
+}
+
+main {
+    animation: appear .65s var(--ease);
+}
+
+/* Телефоны: карточки располагаются вертикально */
+@media (max-width: 720px) {
+    header {
+        height: calc(54px + env(safe-area-inset-top));
+        gap: 12px;
+    }
+
+    h1 {
+        padding-left: 12px;
+        font-size: 8px;
+    }
+
+    .identity {
+        font-size: 13px;
+        gap: 6px;
+    }
+
+    main {
+        flex-direction: column;
+    }
+
+    .air {
+        background-position: center, center 45%;
+    }
+
+    .emblem {
+        left: 73%;
+        top: 50%;
+        width: clamp(140px, 42vw, 240px);
+    }
+
+    .index {
+        left: 18px;
+        top: 14px;
+        font-size: 9px;
+    }
+
+    .caption {
+        left: 18px;
+        bottom: 12px;
+        right: 18px;
+    }
+
+    .caption small {
+        display: none;
+    }
+
+    h2 {
+        font-size: clamp(24px, 6vw, 36px);
+        margin: 0;
+    }
+
+    .open {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        border: 0;
+        padding: 0;
+    }
+
+    .open span {
+        display: none!important;
+    }
+
+    .panel:target .emblem {
+        left: 57%;
+        top: 43%;
+        transform: translate(-50%, -50%) scale(1.9);
+    }
+
+    article {
+        padding: 74px 20px 32px;
+    }
+
+    .desc {
+        font-size: 16px;
+        margin: 24px auto;
+    }
+
+    dl {
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    dl div {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+    }
+
+    dt {
+        margin: 0;
+    }
+
+    footer {
+        height: calc(32px + env(safe-area-inset-bottom));
+        font-size: 8px;
+    }
+
+}
+
+/* Компактная шапка для узких экранов */
+@media (max-width: 380px) {
+    header h1 {
+        display: none;
+    }
+
+}
+
+/* Учитываем отключение анимации в настройках устройства */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none!important;
+        transition: none!important;
+    }
+
+}
+
+/* Плавное скрытие и возвращение заголовков */
+.cover {
+    transition: opacity .25s, visibility 0s;
+}
+
+main:has(.panel:target) .cover {
+    transition: opacity .2s, visibility 0s .2s;
+}
+
+/* Изображения карточек. --air задаёт фон, --emblem — логотип.
+   Для замены изображения достаточно заменить соответствующий WEBP-файл. */
+#rust {
+    --air: url("./images/backgrounds/rust.webp");
+    --emblem: url("./images/rust.webp");
+}
+
+#cs2 {
+    --air: url("./images/backgrounds/cs2.webp");
+    --emblem: url("./images/cs2.webp");
+}
+
+#gta {
+    --air: url("./images/backgrounds/gta.webp");
+    --emblem: url("./images/gta.webp");
+}
+
+#valorant {
+    --air: url("./images/backgrounds/valorant.webp");
+    --emblem: url("./images/valorant.webp");
+}
+
+#dota {
+    --air: url("./images/backgrounds/dota.webp");
+    --emblem: url("./images/dota.webp");
+}
